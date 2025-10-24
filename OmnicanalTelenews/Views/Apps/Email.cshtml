@@ -1,0 +1,396 @@
+@{
+    ViewBag.Title = "Email";
+    ViewBag.SubTitle = "Apps";
+}
+
+@section styles
+{
+    <style>
+        @@keyframes slideInFromLeft {
+            0% {
+                transform: translateX(-100%);
+                opacity: 0;
+                background-color: #e6f3ff; /* color inicial */
+            }
+
+            30% {
+                transform: translateX(10%);
+                opacity: 1;
+                background-color: #e6f3ff; /* mantiene color celestito */
+            }
+
+            80% {
+                transform: translateX(0);
+                background-color: #e6f3ff; /* aún color celestito */
+            }
+
+            100% {
+                transform: translateX(0);
+                background-color: transparent; /* vuelve a su color original */
+            }
+        }
+
+        .nuevo-correo {
+            animation: slideInFromLeft 5s ease-out; /* dura 5 segundos */
+        }
+    </style>
+}
+
+
+
+<div class="container-fluid">
+
+    @await Html.PartialAsync("~/Views/Shared/Partials/_PageTitle.cshtml")
+
+    <div class="outlook-box email-app">
+        <div class="offcanvas-lg offcanvas-start outlook-left-menu outlook-left-menu-sm" tabindex="-1"
+             id="emailSidebaroffcanvas">
+            <div class="card h-100 mb-0 rounded-end-0" data-simplebar>
+                <div class="card-body">
+                    <a href=@Url.Action("EmailCompose", "Apps") class="btn btn-danger fw-medium w-100">Compose</a>
+
+                    <div class="list-group list-group-flush list-custom mt-3">
+                        <a href="javascript:void(0);" id="link-inbox" class="list-group-item list-group-item-action active">
+                            <i class="ti ti-inbox me-1 opacity-75 fs-lg align-middle"></i>
+                            <span class="align-middle">Inbox</span>
+                            <span class="badge align-middle bg-danger-subtle fs-xxs text-danger float-end">21</span>
+                        </a>
+                        <a href="javascript:void(0);" id="link-sent" class="list-group-item list-group-item-action">
+                            <i class="ti ti-send align-middle me-1 opacity-75 fs-lg"></i>
+                            <span class="align-middle">Sent</span>
+                        </a>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+
+        <div data-table data-table-rows-per-page="15"
+             class="card h-100 mb-0 rounded-start-0 flex-grow-1 border-start-0">
+            <div class="card-header d-lg-none d-flex gap-2">
+                <button class="btn btn-default btn-icon" type="button" data-bs-toggle="offcanvas"
+                        data-bs-target="#emailSidebaroffcanvas" aria-controls="emailSidebaroffcanvas">
+                    <i class="ti ti-menu-2 fs-lg"></i>
+                </button>
+
+                <div class="app-search">
+                    <input type="text" class="form-control" placeholder="Search mails...">
+                    <i data-lucide="search" class="app-search-icon text-muted"></i>
+                </div>
+            </div>
+
+            <div class="card-header card-bg justify-content-between">
+                <div class="d-flex flex-wrap align-items-center gap-1">
+                    <input class="form-check-input form-check-input-light fs-14 mt-0 me-3" type="checkbox"
+                           id="select-all-email">
+
+                    <button id="btn-borrar-correo" type="button" class="btn btn-default btn-icon btn-sm" data-bs-toggle="tooltip" title="Delete">
+                        <i class="ti ti-trash fs-lg"></i>
+                    </button>
+
+                    @* Resto de botones *@
+                </div>
+
+                <div class="app-search d-none d-lg-inline-flex">
+                    <input data-table-search type="text" class="form-control" placeholder="Search mails...">
+                    <i data-lucide="search" class="app-search-icon text-muted"></i>
+                </div>
+            </div>
+
+            <div class="card-body p-0" style="height: calc(100% - 100px);" data-simplebar data-simplebar-md>
+                <div class="table-responsive">
+                    <table class="table table-hover table-select mb-0">
+                        <tbody id="email-list">
+                            <!-- Se llenará vía JS -->
+                        </tbody>
+                    </table>
+                </div>
+@* 
+                <div class="d-flex align-items-center justify-content-center gap-2 p-3">
+                    <strong>Loading...</strong>
+                    <div class="spinner-border spinner-border-sm text-danger" role="status" aria-hidden="true"></div>
+                </div> *@
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <script>
+        const apiBaseUrl = '@Configuration["ApiSettings:BaseUrl"]';
+        let carpetaActual = 'Inbox'; // Carpeta seleccionada actualmente
+        let correosBorrados = [];    // IDs de correos borrados
+        let correosEnPantalla = new Set(); // IDs de correos ya cargados
+        let primeraCarga = true;
+
+        // --- Función: carga inicial (trae TODOS los correos y los muestra
+        //     con el más reciente primero; NO cambia la lógica visual de nuevos) ---
+        async function cargarCorreosInicial(carpeta = 'Inbox') {
+            carpetaActual = carpeta;
+            const tbody = document.getElementById('email-list');
+
+            // Mostrar loader solo la primera vez
+            if (primeraCarga) {
+                tbody.innerHTML = `
+                    <tr id="loader-row">
+                        <td colspan="5" class="text-center py-3">
+                            <strong>Cargando correos...</strong>
+                            <div class="spinner-border spinner-border-sm text-danger" role="status" aria-hidden="true"></div>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            try {
+                const url = carpeta === 'Sent'
+                    ? `${apiBaseUrl}/CorreoGraph/GetCorreosEnviados`
+                    : `${apiBaseUrl}/CorreoGraph/GetCorreos`;
+
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Error al obtener correos');
+
+                const correos = await response.json();
+
+                // Ocultar loader al tener respuesta
+                const loader = document.getElementById('loader-row');
+                if (loader) loader.remove();
+                primeraCarga = false;
+
+                // Filtrar correos borrados
+                const correosFiltrados = correos.filter(c => !correosBorrados.includes(c.id));
+
+                if (correosFiltrados.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-3">No hay correos</td></tr>';
+                    correosEnPantalla.clear();
+                    return;
+                }
+
+                // Ordenar por fecha descendente: más reciente primero
+                correosFiltrados.sort((a, b) => {
+                    const fa = a.fecha ? new Date(a.fecha).getTime() : 0;
+                    const fb = b.fecha ? new Date(b.fecha).getTime() : 0;
+                    return fb - fa; // descendente
+                });
+
+                // Limpiar el tbody y volver a poblar (manteniendo orden: más reciente arriba)
+                tbody.innerHTML = '';
+                correosEnPantalla.clear();
+                correosFiltrados.forEach(email => {
+                    const idCorreo = email.id;
+                    correosEnPantalla.add(idCorreo);
+
+                    const row = document.createElement('tr');
+                    row.id = `correo-${idCorreo}`;
+                    row.className = email.leido ? 'mark-as-read' : '';
+
+                    row.innerHTML = `
+                        <td class="ps-3" style="width: 1%;">
+                            <div class="d-flex gap-3">
+                                <input class="form-check-input form-check-input-light fs-14 position-relative z-2 mt-0 email-item-check" type="checkbox" data-id="${idCorreo}">
+                                <button class="btn p-0 ${email.leido ? 'text-muted' : 'text-warning'} fs-xl">
+                                    <i class="ti ${email.leido ? 'ti-star' : 'ti-star-filled'}"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-xs">
+                                    <span class="avatar-title text-bg-primary rounded-circle">
+                                        ${email.de ? email.de.substring(0,1) : ''}
+                                    </span>
+                                </div>
+                                <h5 class="fs-base mb-0 fw-medium">${email.de || ''}</h5>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="@Url.Action("EmailDetails", "Apps")/${idCorreo}" class="link-reset fs-base fw-medium">
+                                ${email.asunto}
+                            </a>
+                            <span class="d-xl-inline-block d-none">—</span>
+                            <span class="fs-base text-muted d-xl-inline-block d-none mb-0">
+                                ${email.mensajeCorto || ''}
+                            </span>
+                        </td>
+                        <td style="width: 1%;">
+                            <div class="d-flex align-items-center gap-1">
+                                <i class="ti ti-paperclip"></i>
+                                <span class="fw-semibold">${email.adjuntos ? email.adjuntos.length : 0}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <p class="fs-xs text-muted mb-0 text-end pe-2">
+                                ${email.fecha ? new Date(email.fecha).toLocaleString() : ''}
+                            </p>
+                        </td>
+                    `;
+                    // append: como ya ordenamos descendente, el primero agregado será el más reciente y quedará arriba.
+                    tbody.appendChild(row);
+                });
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('email-list').innerHTML = '<tr><td colspan="5" class="text-center py-3 text-danger">Error al cargar los correos</td></tr>';
+            }
+        }
+
+        // --- Función: trae SOLO los nuevos correos (incrementales) y los PREPENDA arriba ---
+        async function cargarNuevosCorreos(carpeta = 'Inbox') {
+            carpetaActual = carpeta;
+            const tbody = document.getElementById('email-list');
+
+            try {
+                const url = carpeta === 'Sent'
+                    ? `${apiBaseUrl}/CorreoGraph/GetCorreosEnviados`
+                    : `${apiBaseUrl}/CorreoGraph/GetCorreos`;
+
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Error al obtener correos');
+
+                const correos = await response.json();
+
+                // Filtrar correos nuevos que no estén en pantalla y no estén borrados
+                const nuevos = correos.filter(c => !correosBorrados.includes(c.id) && !correosEnPantalla.has(c.id));
+
+                if (nuevos.length === 0) return; // nada nuevo
+
+                // Ordenar nuevos por fecha descendente para insertar desde el más reciente
+                nuevos.sort((a,b) => {
+                    const fa = a.fecha ? new Date(a.fecha).getTime() : 0;
+                    const fb = b.fecha ? new Date(b.fecha).getTime() : 0;
+                    return fb - fa;
+                });
+
+                nuevos.forEach(email => {
+                    const idCorreo = email.id;
+                    correosEnPantalla.add(idCorreo);
+
+                    const row = document.createElement('tr');
+                    row.id = `correo-${idCorreo}`;
+                    row.className = email.leido ? 'mark-as-read' : '';
+
+                    row.innerHTML = `
+                        <td class="ps-3" style="width: 1%;">
+                            <div class="d-flex gap-3">
+                                <input class="form-check-input form-check-input-light fs-14 position-relative z-2 mt-0 email-item-check" type="checkbox" data-id="${idCorreo}">
+                                <button class="btn p-0 ${email.leido ? 'text-muted' : 'text-warning'} fs-xl">
+                                    <i class="ti ${email.leido ? 'ti-star' : 'ti-star-filled'}"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-xs">
+                                    <span class="avatar-title text-bg-primary rounded-circle">
+                                        ${email.de ? email.de.substring(0,1) : ''}
+                                    </span>
+                                </div>
+                                <h5 class="fs-base mb-0 fw-medium">${email.de || ''}</h5>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="@Url.Action("EmailDetails", "Apps")/${idCorreo}" class="link-reset fs-base fw-medium">
+                                ${email.asunto}
+                            </a>
+                            <span class="d-xl-inline-block d-none">—</span>
+                            <span class="fs-base text-muted d-xl-inline-block d-none mb-0">
+                                ${email.mensajeCorto || ''}
+                            </span>
+                        </td>
+                        <td style="width: 1%;">
+                            <div class="d-flex align-items-center gap-1">
+                                <i class="ti ti-paperclip"></i>
+                                <span class="fw-semibold">${email.adjuntos ? email.adjuntos.length : 0}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <p class="fs-xs text-muted mb-0 text-end pe-2">
+                                ${email.fecha ? new Date(email.fecha).toLocaleString() : ''}
+                            </p>
+                        </td>
+                    `;
+
+                           // Pintar celestito suave, luego desvanecer a color original
+        row.classList.add("nuevo-correo");
+        tbody.prepend(row);
+
+        // Luego de 1s, quitamos la clase para permitir futuras animaciones
+        setTimeout(() => {
+            row.classList.remove("nuevo-correo");
+        }, 4000);
+
+                });
+
+            } catch (error) {
+                console.error('Error cargando nuevos correos:', error);
+            }
+        }
+
+        // --- DOM ready: uso de las funciones separadas ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Carga inicial completa (ordenada correctamente)
+            cargarCorreosInicial(carpetaActual);
+
+            // Luego, cada 5s solo validamos e insertamos nuevos correos (no recargamos todo)
+            setInterval(() => cargarNuevosCorreos(carpetaActual), 5000);
+
+            // Cambiar de carpeta: hacemos una carga inicial (vuelve a poblar todo)
+            document.getElementById('link-inbox').addEventListener('click', () => {
+                carpetaActual = 'Inbox';
+                primeraCarga = true;
+                cargarCorreosInicial('Inbox');
+            });
+            document.getElementById('link-sent').addEventListener('click', () => {
+                carpetaActual = 'Sent';
+                primeraCarga = true;
+                cargarCorreosInicial('Sent');
+            });
+
+            // Seleccionar todos los correos
+            document.getElementById('select-all-email').addEventListener('change', function () {
+                const checkboxes = document.querySelectorAll('.email-item-check');
+                checkboxes.forEach(checkbox => checkbox.checked = this.checked);
+            });
+
+            // Borrar correos (igual que antes)
+            document.getElementById('btn-borrar-correo').addEventListener('click', async () => {
+                const checkboxes = document.querySelectorAll('.email-item-check:checked');
+                if (checkboxes.length === 0) {
+                    alert('Selecciona al menos un correo para borrar.');
+                    return;
+                }
+
+                if (!confirm(`¿Deseas borrar ${checkboxes.length} correo(s)?`)) return;
+
+                for (const checkbox of checkboxes) {
+                    const correoId = checkbox.getAttribute('data-id');
+                    try {
+                        const response = await fetch(`${apiBaseUrl}/CorreoGraph/BorrarCorreo/${correoId}`, {
+                            method: 'DELETE'
+                        });
+
+                        if (!response.ok) {
+                            console.error(`Error al borrar correo ${correoId}`);
+                            continue;
+                        }
+
+                        const fila = document.getElementById(`correo-${correoId}`);
+                        if (fila) fila.remove();
+
+                        correosBorrados.push(correoId);
+                        correosEnPantalla.delete(correoId);
+
+                    } catch (error) {
+                        console.error('Error al borrar correo:', error);
+                    }
+                }
+
+                alert('Correos borrados correctamente.');
+            });
+        });
+
+    </script>
+
+}
+

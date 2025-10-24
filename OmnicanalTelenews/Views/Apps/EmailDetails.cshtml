@@ -1,0 +1,478 @@
+@{
+    ViewBag.Title = "Email";
+    ViewBag.SubTitle = "Apps";
+}
+
+@section styles {
+    <style>
+        #badgesCliente {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .badge-box {
+            padding: 10px 16px;
+            border-radius: 14px;
+            color: white !important;
+            min-width: 95px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .icon-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge-content {
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .badge-cuenta {
+            background-color: #0056d8;
+        }
+        /* Azul */
+        .badge-contrato {
+            background-color: #ff7a00;
+        }
+        /* Naranja */
+        .badge-ciudad {
+            background-color: #e02424;
+        }
+        /* Rojo */
+    </style>
+
+
+}
+
+<div class="container-fluid">
+    @await Html.PartialAsync("~/Views/Shared/Partials/_PageTitle.cshtml")
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+
+    <div class="outlook-box email-app">
+        <!-- === SIDEBAR === -->
+        <div class="offcanvas-lg offcanvas-start outlook-left-menu outlook-left-menu-sm" tabindex="-1" id="emailSidebaroffcanvas">
+            <div class="card h-100 mb-0 rounded-end-0" data-simplebar>
+                <div class="card-body">
+                    <a href=@Url.Action("EmailCompose", "Apps") class="btn btn-danger fw-medium w-100">Compose</a>
+
+                    <div class="list-group list-group-flush list-custom mt-3">
+                        <a href=@Url.Action("Email", "Apps") class="list-group-item list-group-item-action active">
+                            <i class="ti ti-inbox me-1 opacity-75 fs-lg align-middle"></i>
+                            <span class="align-middle">Inbox</span>
+                            <span class="badge align-middle bg-danger-subtle fs-xxs text-danger float-end">21</span>
+                        </a>
+                        @*   <a href="javascript:void(0);" id="link-sent" class="list-group-item list-group-item-action">
+                            <i class="ti ti-send align-middle me-1 opacity-75 fs-lg"></i>
+                            <span class="align-middle">Sent</span>
+                        </a> *@
+                        @*    <a href="javascript:void(0);" class="list-group-item list-group-item-action"><i class="ti ti-star align-middle me-1 opacity-75 fs-lg"></i>Starred</a>
+                        <a href="javascript:void(0);" class="list-group-item list-group-item-action"><i class="ti ti-clock align-middle me-1 opacity-75 fs-lg"></i>Scheduled</a>
+                        <a href="javascript:void(0);" class="list-group-item list-group-item-action"><i class="ti ti-pencil align-middle me-1 opacity-75 fs-lg"></i>Drafts</a>
+                        <a href="javascript:void(0);" class="list-group-item list-group-item-action"><i class="ti ti-alert-circle align-middle me-1 opacity-75 fs-lg"></i>Important</a>
+                        <a href="javascript:void(0);" class="list-group-item list-group-item-action"><i class="ti ti-ban me-1 align-middle opacity-75 fs-lg"></i>Spam</a>
+                        <a href="javascript:void(0);" class="list-group-item list-group-item-action"><i class="ti ti-trash me-1 align-middle opacity-75 fs-lg"></i>Trash</a> *@
+                    </div>
+                </div>
+
+                <div class="position-absolute bottom-0 start-0 w-100 overflow-hidden" style="pointer-events: none;">
+                    <svg viewBox="0 0 600 560" preserveAspectRatio="xMinYMax meet" width="100%" height="100%" fill="none"
+                         xmlns="http://www.w3.org/2000/svg" style="opacity: 0.05;">
+                        <circle cx="50" cy="480" r="40" fill="#FF4C3E" />
+                        <path d="M140 440 C130 470, 100 470, 90 440 S50 410, 40 440" stroke="#089df1" stroke-width="2" fill="none" />
+                        <path d="M100 360 L50 410 L0 360 Z" fill="#f9bf59" />
+                        <ellipse cx="80" cy="280" rx="30" ry="50" fill="#7b70ef" />
+                        <path d="M140 240 Q130 260 110 250 Q90 240 100 220 Q110 200 130 210 Q150 220 140 240 Z" fill="#089df1" />
+                        <path d="M130 150 C140 170, 110 180, 90 170 C70 160, 60 140, 80 120 C100 100, 120 110, 130 150 Z" fill="#f7577e" />
+                        <path d="M220 480 L212 460 H190 L208 445 L200 425 L220 437 L240 425 L232 445 L250 460 H228 Z" fill="#7b70ef" />
+                        <path d="M310 460 C300 470, 290 450, 300 440 C310 430, 330 430, 340 440 C350 450, 350 470, 340 480"
+                              stroke="#089df1" stroke-width="2" fill="none" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- === MAIN EMAIL VIEW === -->
+        <div class="card h-100 mb-0 rounded-start-0 flex-grow-1 border-start-0">
+            <div class="card-header d-lg-none d-flex gap-2">
+                <button class="btn btn-default btn-icon" type="button" data-bs-toggle="offcanvas" data-bs-target="#emailSidebaroffcanvas">
+                    <i class="ti ti-menu-2 fs-lg"></i>
+                </button>
+                <div class="app-search">
+                    <input type="text" class="form-control" placeholder="Search mails...">
+                    <i data-lucide="search" class="app-search-icon text-muted"></i>
+                </div>
+            </div>
+
+            <!-- Header Actions -->
+            <div class="card-header card-bg justify-content-between">
+                <div class="d-flex flex-wrap align-items-center gap-1">
+                    <a href=@Url.Action("Email", "Apps") class="btn btn-default btn-icon btn-sm" title="Back to Inbox">
+                        <i class="ti ti-arrow-left-dashed fs-lg"></i>
+                    </a>
+                    <button type="button" class="btn btn-default btn-icon btn-sm"><i class="ti ti-trash fs-lg"></i></button>
+                    <button type="button" class="btn btn-default btn-icon btn-sm"><i class="ti ti-mail-opened fs-lg"></i></button>
+                    <button type="button" class="btn btn-default btn-icon btn-sm"><i class="ti ti-archive fs-lg"></i></button>
+                    <button type="button" class="btn btn-default btn-icon btn-sm"><i class="ti ti-folder fs-lg"></i></button>
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                    <button type="button" class="btn btn-icon btn-sm btn-ghost-secondary rounded-circle">
+                        <i class="ti ti-share-3 fs-xl"></i>
+                    </button>
+                    <button type="button" class="btn btn-icon btn-sm btn-ghost-dark rounded-circle">
+                        <i class="ti ti-dots-vertical fs-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- === BODY === -->
+            <div class="card-body pt-0 pb-5" style="height: calc(100% - 100px);" data-simplebar data-simplebar-md>
+
+                <!-- ✅ Aquí se muestran los datos dinámicos -->
+                <div id="correoContainer" class="mt-3">
+                    <h4 id="correoAsunto" class="fw-bold mb-2 text-primary"></h4>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span id="correoRemitente" class="fw-bold"></span>
+
+                        <div id="badgesCliente" class="d-flex gap-2"></div>
+
+                        <!-- Botón para redireccionar -->
+                        <div class="mt-2">
+                            <button id="btnRedireccionar" class="btn btn-primary btn-sm">
+                                Abrir CRM
+                            </button>
+                        </div>
+
+                    </div>
+
+
+                    <div id="correoAdjuntos" class="mt-3">
+                        <p class="text-muted">Cargando adjuntos...</p>
+                    </div>
+                    <div id="correoCuerpo" class="mt-3"></div>
+                    <hr>
+                    <!-- Reply Box -->
+                    <div class="position-sticky bottom-0 z-1">
+                        <div class="collapse" id="EmailReply">
+                            <div class="mt-2 pb-5">
+                                <textarea class="form-control rounded-top rounded-0" id="replyMessage" rows="6" placeholder="Enter message"></textarea>
+                                <div class="bg-light-subtle p-2 rounded-bottom border border-top-0">
+                                    <div class="d-flex gap-1 align-items-center">
+                                        <button type="button" class="btn btn-sm btn-icon btn-light" data-bs-toggle="tooltip" data-bs-trigger="hover" data-bs-placement="top" title="Bold">
+                                            <i class="ti ti-bold"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-icon btn-light" data-bs-toggle="tooltip" data-bs-trigger="hover" data-bs-placement="top" title="Italic">
+                                            <i class="ti ti-italic"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-icon btn-light" data-bs-toggle="tooltip" data-bs-trigger="hover" data-bs-placement="top" title="Attach files">
+                                            <i class="ti ti-paperclip"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-icon btn-light" data-bs-toggle="tooltip" data-bs-trigger="hover" data-bs-placement="top" title="Insert link">
+                                            <i class="ti ti-link"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-icon btn-light" data-bs-toggle="tooltip" data-bs-trigger="hover" data-bs-placement="top" title="Insert photo">
+                                            <i class="ti ti-photo-up"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-light ms-auto" data-bs-toggle="collapse" data-bs-target="#EmailReply">
+                                            <i class="ti ti-x me-1"></i> Cancel
+                                        </button>
+                                        <button id="btnSendReply" class="btn btn-sm btn-success">
+                                            <i class="ti ti-send me-1"></i> Enviar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @*  <!-- 📨 Caja de respuesta oculta -->
+                    <div class="collapse mt-3" id="EmailReplyBox">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body p-0">
+                                <textarea id="replyMessage" class="form-control border-0" rows="6" placeholder="Escribe tu respuesta aquí..."></textarea>
+                            </div>
+                            <div class="bg-light p-2 border-top d-flex align-items-center justify-content-end gap-2">
+                                <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#EmailReplyBox">
+                                    <i class="ti ti-x me-1"></i> Cancelar
+                                </button>
+                                <button id="btnSendReply" class="btn btn-sm btn-success">
+                                    <i class="ti ti-send me-1"></i> Enviar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+ *@
+
+                </div>
+
+            </div> <!-- end card-body -->
+            <!-- Footer -->
+            <div class="card-header bg-body-secondary border-top border-dashed border-bottom-0 position-absolute bottom-0 w-100">
+                <div class="d-flex flex-wrap align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-sm btn-default" data-bs-toggle="collapse" data-bs-target="#EmailReply" aria-expanded="false" aria-controls="EmailReply" type="button">
+                            <i class="ti ti-share-3 fs-lg"></i>
+                            <span class="fw-medium ms-1">Reply</span>
+                        </button>
+
+
+
+                        <button class="btn btn-sm btn-default">
+                            <i class="ti ti-arrow-big-left fs-lg"></i>
+                            <span class="fw-medium ms-1">Forward</span>
+                        </button>
+                        <button class="btn btn-sm btn-default">
+                            <i class="ti ti-printer fs-lg"></i>
+                            <span class="fw-medium ms-1">Print</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts
+{
+    <script>
+        const apiBaseUrl = '@Configuration["ApiSettings:BaseUrl"]';
+
+                const emailId = window.location.pathname.split("/").pop();
+
+                       async function cargarCorreo() {
+            try {
+                const usuario = JSON.parse(localStorage.getItem("usuario")) || {};
+
+                // Construir query string
+                const query = new URLSearchParams({
+                    usuarioId: usuario.id || '',
+                    usuarioNombre: usuario.nombre || ''
+                }).toString();
+
+                const response = await fetch(`${apiBaseUrl}/CorreoGraph/${emailId}?${query}`);
+                if (!response.ok) throw new Error('Error al obtener el correo');
+
+                const correo = await response.json();
+
+                // 📨 Asunto y remitente
+                document.getElementById('correoAsunto').innerText = correo.asunto || '(Sin asunto)';
+                document.getElementById('correoRemitente').innerText = correo.de || '(Desconocido)';
+
+                if (correo.de) {
+                    buscarCliente(correo.de);
+                }
+
+                // 🧩 Procesar cuerpo del correo
+                let cuerpoHtml = correo.cuerpo || '<em>Sin contenido disponible</em>';
+
+                if (correo.adjuntos && correo.adjuntos.length > 0) {
+                    for (const adj of correo.adjuntos) {
+                        if (adj.contentId) {
+                            const cid = `cid:${adj.contentId}`;
+                            const url = `${apiBaseUrl}/CorreoGraph/GetAttachment/${emailId}/${encodeURIComponent(adj.nombre)}`;
+                            cuerpoHtml = cuerpoHtml.replaceAll(cid, url);
+                        }
+                    }
+                }
+
+                document.getElementById('correoCuerpo').innerHTML = cuerpoHtml;
+
+                if (correo.adjuntos && correo.adjuntos.length > 0) {
+                    mostrarAdjuntos(correo.adjuntos);
+                }
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('correoContainer').innerHTML =
+                    '<div class="alert alert-danger">No se pudo cargar el correo.</div>';
+            }
+        }
+
+
+
+                function mostrarAdjuntos(adjuntos) {
+                    const contenedor = document.getElementById('correoAdjuntos');
+
+                    if (!adjuntos || adjuntos.length === 0) {
+                        contenedor.innerHTML = '<p class="text-muted">Sin adjuntos</p>';
+                        return;
+                    }
+
+                    let html = '<div class="d-flex flex-wrap gap-3 align-items-center">';
+
+                    for (const adj of adjuntos) {
+                        // Ignorar imágenes embebidas (inline)
+                        const esInline = adj.contentId && adj.tipo && adj.tipo.startsWith('image/');
+                        if (esInline) continue;
+
+                        const url = `${apiBaseUrl}/CorreoGraph/GetAttachment/${emailId}/${encodeURIComponent(adj.nombre)}`;
+
+                        // 🔹 Determinar el ícono según el tipo de archivo
+                        let icono = "ti ti-file text-warning"; // ícono genérico amarillo
+                        const nombre = adj.nombre.toLowerCase();
+
+                        if (nombre.endsWith('.pdf')) icono = "ti ti-file-text text-danger";
+                        else if (nombre.endsWith('.doc') || nombre.endsWith('.docx')) icono = "ti ti-file-description text-primary";
+                        else if (nombre.endsWith('.xls') || nombre.endsWith('.xlsx')) icono = "ti ti-file-spreadsheet text-success";
+                        else if (nombre.endsWith('.zip') || nombre.endsWith('.rar')) icono = "ti ti-file-zip text-warning";
+                        else if (nombre.endsWith('.jpg') || nombre.endsWith('.jpeg') || nombre.endsWith('.png') || nombre.endsWith('.gif')) icono = "ti ti-file-image text-info";
+                        else if (nombre.endsWith('.ppt') || nombre.endsWith('.pptx')) icono = "ti ti-file-power text-orange";
+
+                        // 🔹 Render compacto tipo Outlook
+                        html += `
+                            <a href="${url}" target="_blank" download
+                               class="d-inline-flex align-items-center border rounded-pill px-3 py-2 text-decoration-none shadow-sm bg-light hover:bg-white"
+                               style="transition: all 0.2s; text-align:left;">
+                                <i class="${icono} fs-2 me-2"></i>
+                                <span class="text-truncate" style="max-width:180px;">${adj.nombre}</span>
+                            </a>`;
+                    }
+
+                    html += '</div>';
+                    contenedor.innerHTML = html;
+                }
+
+
+                document.addEventListener('DOMContentLoaded', cargarCorreo);
+
+                        // 📨 Enviar respuesta
+                document.getElementById('btnSendReply').addEventListener('click', async () => {
+                    const mensaje = document.getElementById('replyMessage').value.trim();
+                    if (!mensaje) {
+                        alert("Escribe un mensaje antes de enviar.");
+                        return;
+                    }
+
+                    // Tomamos los datos del correo actual
+                    const asuntoOriginal = document.getElementById('correoAsunto').innerText;
+                    const remitente = document.getElementById('correoRemitente').innerText;
+                    const cuerpoOriginal = document.getElementById('correoCuerpo').innerHTML;
+
+                    // 🧩 Estructuramos el cuerpo con la cola del correo
+                          // 🔹 Convertir saltos de línea y espacios a formato HTML
+                    const cuerpoRespuesta = mensaje
+                    .replace(/\n/g, '<br>')     // Saltos de línea → <br>
+                    .replace(/ {2,}/g, match => '&nbsp;'.repeat(match.length)); // Espacios múltiples → &nbsp;
+
+                                           const usuario = JSON.parse(localStorage.getItem("usuario")) || {};
+
+                    try {
+                        const res = await fetch(`${apiBaseUrl}/CorreoGraph/Responder/${emailId}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                asunto: `RE: ${asuntoOriginal}`,
+                                cuerpo: cuerpoRespuesta,
+                                cuerpo: cuerpoRespuesta,
+                                usuarioId: usuario.id || 0,
+                                usuarioNombre: usuario.nombre || ''
+                            })
+                        });
+
+                        if (!res.ok) throw new Error('Error al enviar el correo.');
+
+                        alert('✅ Respuesta enviada correctamente.');
+                        document.getElementById('replyMessage').value = '';
+                        bootstrap.Collapse.getInstance(document.getElementById('EmailReplyBox')).hide();
+
+                    } catch (err) {
+                        console.error(err);
+                        alert('❌ No se pudo enviar la respuesta.');
+                    }
+                });
+
+
+               async function buscarCliente(correo) {
+            try {
+                const response = await fetch(`${apiBaseUrl}/Cliente/buscar`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ correo })
+                });
+
+                if (!response.ok) throw new Error("No se encontró el cliente");
+
+                const cliente = await response.json();
+
+                console.log("AKI DATOS CRM API",cliente)
+                // Mostrar nombre o correo
+                document.getElementById('correoRemitente').innerText =
+                    cliente.nombre ? `${cliente.nombre} (${correo})` : correo;
+
+                // Guardar en variables globales si las necesitas
+                window.contrato = cliente.contrato || null;
+                window.cuenta = cliente.cuenta || null;
+                window.ciudad = cliente.ciudad || null;
+
+                        // ✅ Mostrar badges dinámicamente estilo PRO
+                     const badgesDiv = document.getElementById('badgesCliente');
+        badgesDiv.innerHTML = '';
+
+        if (cliente.cuenta) {
+            badgesDiv.innerHTML += `
+                <div class="badge-box badge-cuenta d-flex flex-column text-center">
+                    <span class="icon-title"><i class="bi bi-credit-card"></i> Cuenta</span>
+                    <span class="badge-content">${cliente.cuenta}</span>
+                </div>`;
+        }
+
+        if (cliente.contrato) {
+            badgesDiv.innerHTML += `
+                <div class="badge-box badge-contrato d-flex flex-column text-center">
+                    <span class="icon-title"><i class="bi bi-file-earmark-text"></i> Contrato</span>
+                    <span class="badge-content">${cliente.contrato}</span>
+                </div>`;
+        }
+
+        if (cliente.ciudad) {
+            badgesDiv.innerHTML += `
+                <div class="badge-box badge-ciudad d-flex flex-column text-center">
+                    <span class="icon-title"><i class="bi bi-geo-alt"></i></span>
+                    <span class="badge-content">${cliente.ciudad}</span>
+                </div>`;
+        }
+
+
+                // Después de generar los badges
+        const btnRedir = document.getElementById('btnRedireccionar');
+        btnRedir.onclick = () => {
+            const usuario = JSON.parse(localStorage.getItem("usuario")) || {};
+            const telefonoGestion = cliente.telefono || ''; // si tienes el teléfono en la API
+            const emailId = window.location.pathname.split("/").pop();
+            redireccionar(emailId, usuario.id, telefonoGestion);
+        };
+
+            } catch (error) {
+                console.warn("Cliente no encontrado o error en la API:", error);
+            }
+        }
+
+        function redireccionar(_email_id, _usuarioId, _telefonoGestion) {
+    const _campaing = 'Tickets_Internos';
+    const _campaing_code = 519;
+    const d1 = new Date().getTime();
+    const _call_id = "Omnicanal-" + d1 + '.' + _email_id;
+    const _recfile = "Mail-" + d1 + '.' + _email_id;
+
+    const _url = `https://app-xtrim.telenews.com.ec:9000/CrmWeb/DashboardCliente.aspx?id=${_campaing_code}&nombre=${_campaing}&tipo=Saliente&call_id=${_call_id}&agent_id=${_usuarioId}&telefono=${_telefonoGestion}&d_contacto=${_email_id}&rec_filename=${_recfile}&srv=cc1&Origen=TicketsInternos`;
+
+    const features = "width=1200,height=800,left=100,top=100,resizable=yes,scrollbars=yes,status=no,toolbar=no,menubar=no,location=no";
+    window.open(_url, '_blank', features);
+}
+
+
+    </script>
+}
+
+

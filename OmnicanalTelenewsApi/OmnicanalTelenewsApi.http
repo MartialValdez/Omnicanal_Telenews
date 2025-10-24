@@ -1,0 +1,6 @@
+@OmnicanalTelenewsApi_HostAddress = http://localhost:5038
+
+GET {{OmnicanalTelenewsApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

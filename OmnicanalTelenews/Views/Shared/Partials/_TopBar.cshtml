@@ -1,0 +1,108 @@
+﻿<!-- Topbar Start -->
+<header class="app-topbar">
+    <div class="container-fluid topbar-menu">
+        <div class="d-flex align-items-center gap-2">
+            <!-- Topbar Brand Logo -->
+            <div class="logo-topbar">
+                <!-- Logo light -->
+                <a href="@Url.Action("Index1", "Dashboards")" class="logo-light">
+                    <span class="logo-lg">
+                        <img src="~/images/logo.png" alt="logo">
+                    </span>
+                    <span class="logo-sm">
+                        <img src="~/images/logo-sm.png" alt="small logo">
+                    </span>
+                </a>
+
+                <!-- Logo Dark -->
+                <a href="@Url.Action("Index1", "Dashboards")" class="logo-dark">
+                    <span class="logo-lg">
+                        <img src="~/images/logo-black.png" alt="dark logo">
+                    </span>
+                    <span class="logo-sm">
+                        <img src="~/images/logo-sm.png" alt="small logo">
+                    </span>
+                </a>
+            </div>
+
+            <!-- Sidebar Menu Toggle Button -->
+            <button class="sidenav-toggle-button btn btn-primary btn-icon">
+                <i class="ti ti-menu-4 fs-22"></i>
+            </button>
+
+            <!-- Horizontal Menu Toggle Button -->
+            <button class="topnav-toggle-button px-2" data-bs-toggle="collapse" data-bs-target="#topnav-menu-content">
+                <i class="ti ti-menu-4 fs-22"></i>
+            </button>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <!-- User Dropdown -->
+            <div class="topbar-item nav-user">
+                <div class="dropdown">
+                    <a class="topbar-link dropdown-toggle drop-arrow-none px-2" data-bs-toggle="dropdown" data-bs-offset="0,16" href="#!" aria-haspopup="false" aria-expanded="false">
+                        <img src="~/images/users/user-2.jpg" width="32" class="rounded-circle me-lg-2 d-flex" alt="user-image">
+                        <div class="d-lg-flex align-items-center gap-1" id="user-div">
+                            <h5 class="my-0" id="topbar-usuario">Usuario</h5>
+                            <i class="ti ti-chevron-down align-middle"></i>
+                        </div>
+
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <!-- Logout -->
+                        <a href="javascript:void(0);" class="dropdown-item text-danger fw-semibold" id="btn-logout">
+                            <i class="ti ti-logout-2 me-2 fs-17 align-middle"></i>
+                            <span class="align-middle">Log Out</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+<!-- Topbar End -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const token = localStorage.getItem("token");
+        const userDiv = document.getElementById("user-div");
+        const userName = document.getElementById("topbar-usuario");
+        const btnLogout = document.getElementById("btn-logout");
+
+        console.log("Token en topbar:", token);
+
+        if (token) {
+            const userDataStr = localStorage.getItem("userData");
+            console.log("userDataStr en topbar:", userDataStr);
+
+            if (userDataStr) {
+                const userData = JSON.parse(userDataStr);
+                console.log("userData parsed:", userData);
+
+                if (userName && userData.usuario) {
+                    userName.textContent = userData.usuario.nombre || "Usuario";
+                }
+
+                if (userDiv) {
+                    userDiv.classList.remove("d-none");
+                }
+            } else {
+                console.log("No hay userData en localStorage");
+            }
+        }
+
+        if (btnLogout) {
+            btnLogout.addEventListener("click", function() {
+                console.log("Logout clicked");
+                localStorage.removeItem("token");
+                localStorage.removeItem("userData");
+                sessionStorage.removeItem("token");
+
+                  window.location.href = '@Url.Action("SignIn", "Auth2")';
+            });
+        } else {
+            console.log("btnLogout no encontrado");
+        }
+    });
+</script>
+
+
